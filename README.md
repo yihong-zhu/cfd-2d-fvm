@@ -45,7 +45,7 @@ python checkShockTube.py gpu
 | Mach 2 flow over an $8^\circ$ ramp | oblique shock angle | $37.204^\circ$ | $37.210^\circ$ ($\theta$-$\beta$-$M$ relation) | `checks/checkRamp.py` |
 | Isentropic vortex (limiter off) | order of accuracy between successive meshes ($n_x$ = 101, 201, 401) | $2.26$, $2.13$ | $2$ | `checks/checkVortex.py` |
 | Laminar flat plate | skin friction $C_f\sqrt{Re_x}$ | within $0.7\%$ | $0.664$ (Blasius) | `checks/checkFlatPlate.py` |
-| Cylinder, $Re = 150$ | Strouhal number $St = fD/U$, lift amplitude $\hat C_l$ | $0.183$, $0.47$ | $0.182$, $\approx 0.5$ (Williamson) | `checks/plotCylinderForces.py` |
+| Cylinder, $Re = 150$ | Strouhal number $St = fD/U$, lift amplitude $\hat C_l$ | $0.1834$, $0.47$ | $0.1834$ (Williamson 1988 fit), $\approx 0.5$ (2D simulations) | `checks/plotCylinderForces.py` |
 
 The GPU and CPU solvers give bit-identical results when the kernels are compiled without fused multiply-adds (`--fmad=false`); the default FMA build agrees to round-off.
 

@@ -1,11 +1,13 @@
 """
 Animation of the vortex street behind a circular cylinder (cases/cylinder.cpp, D = 1, Re = 150, Mach 0.2, O-grid of
-cylinderMesh.py): vorticity omega D / U over the 3 recorded shedding periods (frames every 0.25 time units, St ~ 0.18).
+cylinderMesh.py): vorticity omega D / U over one shedding period (snapshots every 0.25 time units, St ~ 0.18).
 Vorticity is computed per triangle from the linear interpolant of (u, v) and averaged to the nodes weighted by
 triangle area, so it is a post-processing quantity, not something the solver uses.
 
-Output: cylinder.mp4 (cylinder_gpu.mp4 for the GPU run), and cylinder.gif for the README: the first shedding period
-(every second frame of 109 = 27.25 time units, so the loop closes on itself; 55 frames at 10 fps), rendered straight to
+Both outputs show the first shedding period of the recording: 109 snapshots = 27.25 time units against a measured
+period of 27.26 (cl zero crossings), so the last frame flows into the first and the clip loops without a jump.
+Output: cylinder.mp4 (cylinder_gpu.mp4 for the GPU run), 109 frames at 30 fps (3.6 s), for a looping video on a website;
+and cylinder.gif for the README (every second frame: 55 frames at 10 fps), rendered straight to
 PNG at 1505 x 602 px (~2x the display width of a README column, for high-DPI screens), 256-colour palette. Made from PNGs rather
 than from the mp4, whose yuv420p format stores colour at half resolution and blurs the red/blue colour map.
 
@@ -32,6 +34,7 @@ _set_publication_style()
 uinf = 0.2
 window = (-2.0, 20.0, -4.0, 4.0)       # x0, x1, y0, y1 in D
 omega_max = 3.0                        # colour limit of omega D / U (the wall layer goes beyond it)
+n_period = 109                         # snapshots in one shedding period: T = 27.26 / 0.25 per snapshot = 109.04
 
 xy, tri = read_mesh('../output/cylinder/cylinder_mesh.bin')
 files = sorted(glob.glob(run_dir('cylinder') + 'cylinder_[0-9][0-9][0-9][0-9].sol'))
@@ -104,19 +107,19 @@ def update(i):
 
 
 fps = 30
-animation = FuncAnimation(fig, update, frames=len(files), blit=False)
+animation = FuncAnimation(fig, update, frames=n_period, blit=False)
 # yuv420p is the pixel format browsers expect and needs even pixel dimensions (7.0 x 2.8 in at dpi 300 = 2100 x 840)
 writer = FFMpegWriter(fps=fps, codec='libx264',
                       extra_args=['-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart'])
 animation.save(figure_name('cylinder.mp4'), writer=writer, dpi=300)
 
-# README GIF: one shedding period, T = D / (St U) = 27.3 ~ 109 frames, every second frame (all 109 would be ~17 MB),
+# README GIF: the same period, every second frame (all 109 would be ~17 MB),
 # drawn straight to PNG. savefig.bbox = 'standard' keeps every frame the same size (the style's 'tight' crops each
 # frame to its contents, and bbox_inches=None falls back to it).
 plt.rcParams['savefig.bbox'] = 'standard'
 frame_dir = os.environ['L_SCRATCH_JOB'] + '/cylinder_gif_frames'
 os.makedirs(frame_dir, exist_ok=True)
-for k, i in enumerate(range(0, 109, 2)):
+for k, i in enumerate(range(0, n_period, 2)):
     update(i)
     fig.savefig(f'{frame_dir}/frame_{k:04d}.png', dpi=215)
 # palettegen + paletteuse: one 256-colour palette for the whole clip, fitted to the frames' actual colours

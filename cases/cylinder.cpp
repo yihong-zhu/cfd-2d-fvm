@@ -1,6 +1,6 @@
 // Laminar vortex shedding behind a circular cylinder (D = 1) at Re = 150 and Mach 0.2, on the O-grid made by
 // cases/cylinderMesh.py (far field at r ~ 40 D). Nondimensional free stream rho = 1, c = 1 (p = 1/gamma), so u = Mach.
-// Expected (incompressible, Williamson 1996): Strouhal number St = f D / U ~ 0.18, lift amplitude ~ 0.5.
+// Expected (incompressible): Strouhal number St = f D / U = 0.1834 (Williamson 1988 fit), lift amplitude ~ 0.5.
 // Usage: python cases/cylinderMesh.py output/cylinder && ./cases/cylinder_gpu
 #include "mesh.h"
 #include "gas.h"

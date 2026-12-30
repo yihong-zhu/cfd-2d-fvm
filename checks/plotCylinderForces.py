@@ -4,7 +4,8 @@ coefficients vs time tU/D, from the impulsive start with a small wake perturbati
 to the saturated limit cycle. Both coefficients are the PRESSURE part only (the solver output integrates wall pressure,
 no skin friction): the lift is almost all pressure, the total drag at Re 150 is ~1.3 (pressure ~1.0).
 The Strouhal number is measured from the upward zero crossings of cl in the recording phase (last 3 periods);
-reference St = 0.212 - 4.5/Re = 0.182 (Williamson 1988 fit, Re 50-180).
+reference St = -3.3265/Re + 0.1816 + 1.6e-4 Re = 0.1834 (Williamson 1988 fit for parallel laminar shedding, Re 49-178);
+Roshko's (1954) St = 0.212 (1 - 21.2/Re) gives 0.182.
 
 Figure plotCylinderForces.pdf (plotCylinderForces_gpu.pdf for the GPU run).
 
@@ -32,7 +33,7 @@ t_cross = t[k] - cl[k] * (t[k + 1] - t[k]) / (cl[k + 1] - cl[k])
 St = D / (uinf * np.mean(np.diff(t_cross)))
 cl_amp = 0.5 * (cl[rec].max() - cl[rec].min())
 cd_mean = cd[rec].mean()
-print(f"St = {St:.4f} (reference 0.182), cl amplitude = {cl_amp:.3f}, mean cd (pressure) = {cd_mean:.3f}")
+print(f"St = {St:.4f} (Williamson 1988 fit 0.1834), cl amplitude = {cl_amp:.3f}, mean cd (pressure) = {cd_mean:.3f}")
 
 fig, axes = plt.subplots(2, 1, figsize=(5.0, 3.5), sharex=True)
 axes[0].plot(tau, cl, '-', color=_OKABE_ITO[0], linewidth=1.0)
