@@ -10,7 +10,7 @@ GPU_ARCH  = sm_80
 NVCCFLAGS = -std=c++17 -O3 -arch=$(GPU_ARCH) --expt-relaxed-constexpr -diag-suppress 20012 -Iinclude -Xcompiler -fopenmp
 
 BUILD      = build
-CASES      = cases/shockTube cases/ramp cases/isentropicVortex cases/flatPlate cases/christmasTree
+CASES      = cases/shockTube cases/ramp cases/isentropicVortex cases/flatPlate cases/christmasTree cases/cylinder
 GPU_CASES  = $(CASES:%=%_gpu)
 SOLVER_OBJ = $(BUILD)/src/mesh.o $(BUILD)/src/solver.o
 GPU_OBJ    = $(BUILD)/src/mesh_gpu.o $(BUILD)/src/solver_gpu.o

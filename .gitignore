@@ -11,6 +11,7 @@ cases/shockTube
 cases/isentropicVortex
 cases/flatPlate
 cases/christmasTree
+cases/cylinder
 
 cases/*_gpu
 
