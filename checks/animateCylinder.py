@@ -4,13 +4,19 @@ cylinderMesh.py): vorticity omega D / U over the 3 recorded shedding periods (fr
 Vorticity is computed per triangle from the linear interpolant of (u, v) and averaged to the nodes weighted by
 triangle area, so it is a post-processing quantity, not something the solver uses.
 
-Output: cylinder.mp4 (cylinder_gpu.mp4 for the GPU run).
+Output: cylinder.mp4 (cylinder_gpu.mp4 for the GPU run), and cylinder.gif for the README: the first shedding period
+(every second frame of 109 = 27.25 time units, so the loop closes on itself; 55 frames at 10 fps), rendered straight to
+PNG at 1505 x 602 px (~2x the display width of a README column, for high-DPI screens), 256-colour palette. Made from PNGs rather
+than from the mp4, whose yuv420p format stores colour at half resolution and blurs the red/blue colour map.
 
 Run from checks/ (python animateCylinder.py [cpu|gpu], default cpu) after cases/cylinder has written
 ../output/cylinder/cylinder_mesh.bin and ../output/cylinder/<cpu|gpu>/cylinder_NNNN.sol,
-with ffmpeg on the path: ml system ffmpeg/5.0 (ffmpeg/7.1 on Sherlock has no H.264 encoder).
+with ffmpeg on the path: ml system ffmpeg/5.0 (ffmpeg/7.1 on Sherlock has no H.264 encoder). Run inside a Slurm job:
+the GIF frames go to the job's local scratch, $L_SCRATCH_JOB.
 """
 import glob
+import os
+import subprocess
 
 import numpy as np
 import matplotlib.tri as mtri
@@ -103,3 +109,17 @@ animation = FuncAnimation(fig, update, frames=len(files), blit=False)
 writer = FFMpegWriter(fps=fps, codec='libx264',
                       extra_args=['-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart'])
 animation.save(figure_name('cylinder.mp4'), writer=writer, dpi=300)
+
+# README GIF: one shedding period, T = D / (St U) = 27.3 ~ 109 frames, every second frame (all 109 would be ~17 MB),
+# drawn straight to PNG. savefig.bbox = 'standard' keeps every frame the same size (the style's 'tight' crops each
+# frame to its contents, and bbox_inches=None falls back to it).
+plt.rcParams['savefig.bbox'] = 'standard'
+frame_dir = os.environ['L_SCRATCH_JOB'] + '/cylinder_gif_frames'
+os.makedirs(frame_dir, exist_ok=True)
+for k, i in enumerate(range(0, 109, 2)):
+    update(i)
+    fig.savefig(f'{frame_dir}/frame_{k:04d}.png', dpi=215)
+# palettegen + paletteuse: one 256-colour palette for the whole clip, fitted to the frames' actual colours
+gif_filter = "split[a][b];[a]palettegen=max_colors=256[p];[b][p]paletteuse=dither=bayer:bayer_scale=5"
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '10', '-i', f'{frame_dir}/frame_%04d.png',
+                '-vf', gif_filter, '-loop', '0', 'cylinder.gif'], check=True)

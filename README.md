@@ -1,5 +1,9 @@
 # 2D Finite Volume Solver for the Compressible Navier-Stokes Equations
-This is a 2D finite volume solver for the compressible Navier-Stokes equations, implemented in both OpenMP and CUDA. 
+This is a 2D unstructured finite volume solver for the compressible Navier-Stokes equations, implemented in both OpenMP and CUDA. 
+
+![Vortex street behind a cylinder at Re = 150, Mach 0.2 (vorticity)](checks/cylinder.gif)
+
+*Vortex shedding behind a circular cylinder at $Re = 150$, $M = 0.2$ (vorticity $\omega D/U$, one shedding period, GPU run of `cases/cylinder.cpp`).*
 
 ## Requirements
 - Python 3.x (for postprocessing scripts)
@@ -31,6 +35,19 @@ python checkShockTube.py gpu
 - Supersonic Flow inside a ramp intake: `cases/ramp.cpp`
 - Isentropic vortex advection: `cases/isentropicVortex.cpp`
 - Low Mach viscous flow over a flat plate: `cases/flatPlate.cpp`
+- Vortex shedding behind a circular cylinder (O-grid from `cases/cylinderMesh.py`): `cases/cylinder.cpp`
+- Low Mach viscous flow past a Christmas tree (mesh from `cases/christmasTreeMesh.py`): `cases/christmasTree.cpp`
+
+## Validation
+| Case | Quantity checked | Result | Reference | Script |
+|:-----|:-----------------|:------:|:---------:|:-------|
+| Sod shock tube | slope of the $L_1$ error of $p$ vs $n_x$ ($n_x$ = 101, 201, 401) | $-1.01$ | $-1$ (first order at discontinuities) | `checks/checkShockTube.py` |
+| Mach 2 flow over an $8^\circ$ ramp | oblique shock angle | $37.204^\circ$ | $37.210^\circ$ ($\theta$-$\beta$-$M$ relation) | `checks/checkRamp.py` |
+| Isentropic vortex (limiter off) | order of accuracy between successive meshes ($n_x$ = 101, 201, 401) | $2.26$, $2.13$ | $2$ | `checks/checkVortex.py` |
+| Laminar flat plate | skin friction $C_f\sqrt{Re_x}$ | within $0.7\%$ | $0.664$ (Blasius) | `checks/checkFlatPlate.py` |
+| Cylinder, $Re = 150$ | Strouhal number $St = fD/U$, lift amplitude $\hat C_l$ | $0.183$, $0.47$ | $0.182$, $\approx 0.5$ (Williamson) | `checks/plotCylinderForces.py` |
+
+The GPU and CPU solvers give bit-identical results when the kernels are compiled without fused multiply-adds (`--fmad=false`); the default FMA build agrees to round-off.
 
 ## Solver Capabilities
 The solver settings are found in `include/params.h`. 
