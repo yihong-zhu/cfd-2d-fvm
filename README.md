@@ -162,11 +162,15 @@ Ramp case, refined by factors 1, 2, 4, 8 with $\Delta t = 5\times10^{-6} \cdot 2
 
 | Mesh size            | Nodes $N$ | Edges $E$ | Steps | CPU wall clock (s) | CPU per step (ms) | GPU wall clock (s) | GPU per step (ms) | Speedup | GPU BW, GB/s (% of peak) |
 |:--------------------:|:---------:|:---------:|:-----:|:------------------:|:-----------------:|:------------------:|:-----------------:|:-------:|:------------------------:|
-| $240 \times 90$      | 21,931    | 65,130    | 2,000 | 8.24               | 4.12              | 0.792              | 0.396             | $10.4\times$ | 99 (43%)                 |
-| $480 \times 180$     | 87,061    | 259,860   | 2,000 | 35.0               | 17.5              | 2.82               | 1.41              | $12.4\times$ | 111 (48%)                |
-| $960 \times 360$     | 346,921   | 1,038,120 | 2,000 | 151.9              | 76.0              | 10.4               | 5.21              | $14.6\times$ | 120 (51%)                |
-| $1920 \times 720$    | 1,385,041 | 4,149,840 | 2,000 | 600.7              | 300               | 40.7               | 20.3              | $14.8\times$ | 123 (53%)                |
+| $240 \times 90$      | 21,931    | 65,130    | 2,000 | 2.65               | 1.32              | 0.778              | 0.389             | $3.4\times$  | 101 (43%)                |
+| $480 \times 180$     | 87,061    | 259,860   | 2,000 | 10.1               | 5.07              | 2.77               | 1.38              | $3.7\times$  | 113 (49%)                |
+| $960 \times 360$     | 346,921   | 1,038,120 | 2,000 | 42.5               | 21.2              | 10.3               | 5.15              | $4.1\times$  | 121 (52%)                |
+| $1920 \times 720$    | 1,385,041 | 4,149,840 | 2,000 | 169.0              | 84.5              | 40.2               | 20.1              | $4.2\times$  | 124 (53%)                |
 
-CPU: 4 cores of an AMD EPYC 7543P with OpenMP. GPU: 1/4 MIG slice of an NVIDIA A30 (peak 233 GB/s). The GPU bandwidth is the effective bandwidth defined above, $(1106N + 232E)$ bytes per step divided by the GPU time per step. The wall clock covers `run`, i.e. the time stepping plus writing the final solution file.
+CPU: 2 $\times$ Intel Xeon Gold 5118 (24 cores, 2.3 GHz) with OpenMP, run with `OMP_NUM_THREADS=24 OMP_PROC_BIND=close OMP_PLACES=cores`; its peak memory bandwidth (~230 GB/s) is about that of the GPU slice.
+
+GPU: 1/4 MIG slice of an NVIDIA A30 (peak 233 GB/s). The GPU bandwidth is the effective bandwidth defined above, $(1106N + 232E)$ bytes per step divided by the GPU time per step.
+
+The wall clock covers `run` with nothing saved, i.e. only the 2000 time steps (on the GPU, plus copying $U$ to the device at the start and back at the end).
 
 ![Performance Comparison](checks/performance_comparison.png)

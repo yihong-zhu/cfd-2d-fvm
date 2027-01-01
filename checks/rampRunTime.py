@@ -6,8 +6,8 @@ ny = np.array([90, 180, 360, 720])
 
 N = (nx+1)*(ny+1)
 
-cpu_time = np.array([8.24, 35.0, 151.9, 600.7])
-gpu_time = np.array([0.792, 2.82, 10.4, 40.7])
+cpu_time = np.array([2.65, 10.1, 42.5, 169.0])   # 24 cores, 2 x Xeon Gold 5118
+gpu_time = np.array([0.778, 2.77, 10.3, 40.2])   # 1/4 MIG slice of an A30
 
 plt.figure(figsize=(6, 4))
 plt.plot(N, cpu_time, marker='o', label='CPU')
